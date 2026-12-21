@@ -4,10 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nasi Katok">
 <title>Nasi Katok · The Stall Simulator</title>
 <meta name="description" content="Inherit your grandparents’ nasi katok business and sell your first packets from a roadside table in Brunei.">
 <meta property="og:title" content="Nasi Katok · The Stall Simulator">
-<meta property="og:description" content="Can you sell 10 packets of nasi katok in 90 seconds? Play the pixel-art stall simulator.">
+<meta property="og:description" content="Cook, pack, and sell nasi katok in a pixel-art stall simulator set in Brunei.">
+<meta property="og:image" content="https://hanifaliminshah.github.io/nasi-katok/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Pixel-art nasi katok with rice, fried chicken, and sambal">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAB4UlEQVR4nLWWMWvCQBTH/RQWCq2bIlJRXA4yRdJFweFqd5cDJyVTS0dxLH4At1apU3GSQiEuzm2g0HTpVKQgghE6lOJgaV95Pe80OaPCbwhG/7/3nuHyQnuH+zslJH9Eogeb4C+4u8gGxkuAJczfrgLg9qtuvyq3siDAQuDb5XxaHfiJ3MqCQCinnE9HSVwFFKBmQSDUztelLljVx78gQOEych9bEFCmRUlcL6b14pJBLQjWnQxlGmVao3kCDpyVl0A9VAAdOChVwfzjkYcPrdQMuLBNAuK1BZRpP7lfr3/8Cio1A7BNYptk0ipMWgXeoSSAOczGltDBbGzNxtZSQUNPKAn4EUOcDAo+7xloQBCORVQFQ6czdDqjl+ulgqHTwQ5sk7xfHgcUCLnPVg0AQUNP8OVTpm0qEDpo6AlwwIWqIEriMOLe7fkqRs4NgNH+jykeEuFYxFswnw7m0wE6KjVjbQFlGjja3RJPL5dx69St014u08tlHli23S1h+toCIR0EPFBEQIHsOMseCfDR+A/7CABw8KeCXKycHo5FvE5TPMdTRjJlJLGPpUECSi8cvIEPKzq8Q5XeaACvAZNvosdLHxDXFkGwna1i1V4UAJ+9SBjUU/NUHf/Nbue76Y6262+EAo/eHjMb1AAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root {
   color-scheme: dark;
@@ -133,6 +142,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .menu-button:disabled { color: #b0b496; background: #263024; border-color: #48523e; }
 .menu-button.primary { color: #25271a; background: var(--gold); border-color: #ffdc8d; margin-bottom: 2px; }
 .menu-button.primary:not(:disabled):hover { background: #ffd38a; }
+.menu-button.full-screen-button { display: grid; gap: 4px; color: var(--gold); }
+.full-screen-button small { color: var(--mute); font: 12px/1.35 var(--sans); }
 .save-info { color: var(--mute); font-size: 12px; line-height: 1.4; padding: 0 2px 3px; }
 .notice-preview { border: 1px solid #f1c882; background: #e4c994; color: #332a21; padding: clamp(15px, 3.5vw, 25px); box-shadow: 0 4px 0 #79513b; }
 .notice-preview h2, .panel-title { margin: 0; font: 800 clamp(20px, 4vw, 29px)/1.1 var(--mono); letter-spacing: -.055em; }
@@ -162,6 +173,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .confirm-dialog p { color: var(--mute); margin: 10px 0 15px; line-height: 1.45; }
 .confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .confirm-actions button { min-height: 44px; }
+.full-screen-help { max-height: calc(100dvh - 24px); overflow: auto; }
+.full-screen-help h3 { margin: 14px 0 4px; font: 800 13px var(--mono); color: var(--gold); }
+.full-screen-help p { margin: 0; }
+.full-screen-help p:first-of-type { margin-top: 10px; }
+.full-screen-help .full-screen-note { margin: 12px 0; color: var(--mute); font-size: 12px; }
+.full-screen-help .primary { min-height: 44px; }
 html[data-reduced-motion="true"] .patience div { transition: none; }
 @media (max-width: 620px) {
   .menu-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
@@ -504,6 +521,9 @@ html:has(.story-dialog[open]) { overflow: hidden; }
         <button class="menu-button" id="loadGame" type="button" aria-describedby="saveInfo" disabled>Load Game</button>
         <p class="save-info" id="saveInfo">No saved game on this device.</p>
         <button class="menu-button" id="openSettings" type="button" aria-haspopup="dialog" aria-controls="phoneDialog">Settings</button>
+        <button class="menu-button full-screen-button" id="openFullScreenHelp" type="button" aria-haspopup="dialog" aria-controls="fullScreenHelp">
+          <span>Play full screen</span><small>Add Nasi Katok to your Home Screen</small>
+        </button>
       </nav>
     </div>
     <aside class="notice-preview" aria-labelledby="noticeTitle">
@@ -520,6 +540,16 @@ html:has(.story-dialog[open]) { overflow: hidden; }
     <div id="releaseHistory"></div>
   </section>
 </main>
+<dialog class="entry-panel confirm-dialog full-screen-help" id="fullScreenHelp" aria-labelledby="fullScreenTitle">
+  <h2 class="panel-title" id="fullScreenTitle" tabindex="-1">Play full screen</h2>
+  <p>Add Nasi Katok to your Home Screen, then open its icon to play without the browser address bar.</p>
+  <h3>iPhone and iPad</h3>
+  <p>In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</p>
+  <h3>Android</h3>
+  <p>In Chrome, open the <strong>⋮ menu</strong> and choose <strong>Add to Home screen</strong> or <strong>Install app</strong>. Follow the prompts.</p>
+  <p class="full-screen-note">Opened from Threads? Open the game in Safari or Chrome first.</p>
+  <form method="dialog"><button class="primary" type="submit">Done</button></form>
+</dialog>
 <dialog class="entry-panel confirm-dialog" id="replaceSave" aria-labelledby="replaceTitle">
   <h2 class="panel-title" id="replaceTitle">Start a new game?</h2>
   <p>This will replace the saved game on this device.</p>
@@ -893,6 +923,13 @@ const lineArrivalSeconds = 3.6;
 
 // Add short, general release notes here, newest first.
 const releases = [
+  {
+    version: "0.6.7",
+    date: "2026-12-21",
+    title: "Full-screen play and game guide added",
+    summary: "Add Nasi Katok to your Home Screen or check the new game guide and updates page.",
+    changes: ["Home Screen support added", "Game icon updated", "Game guide added", "Updates page added"]
+  },
   {
     version: "0.6.6",
     date: "2026-12-21",
@@ -1923,6 +1960,21 @@ function showScreen(next, focusId) {
   if (next === "menu") refreshMenu();
   window.scrollTo(0, 0);
   if (focusId) $(focusId).focus({ preventScroll: true });
+}
+
+function showNoticeHistory() {
+  showScreen("notices", "noticesTitle");
+}
+
+function replaceNoticeHash(hash) {
+  const url = new URL(window.location.href);
+  url.hash = hash;
+  window.history.replaceState(null, "", url);
+}
+
+function returnFromNotices() {
+  replaceNoticeHash("");
+  showScreen("menu", "openNotices");
 }
 
 function sellingElapsed() {
@@ -3886,6 +3938,10 @@ $("loadGame").addEventListener("click", () => {
   if (restored) enterGame(restored);
 });
 $("openSettings").addEventListener("click", () => openPhone("phoneSettings"));
+$("openFullScreenHelp").addEventListener("click", () => {
+  $("fullScreenHelp").showModal();
+  $("fullScreenTitle").focus({ preventScroll: true });
+});
 $("openPhone").addEventListener("click", () => openPhone());
 $("phoneBack").addEventListener("click", () => {
   if ($("phoneCart").hidden) showPhonePage("phoneHome");
@@ -3918,8 +3974,15 @@ for (const [index, group] of upgradeGroups.entries()) {
     $("tab" + upgradeTabId(next)).focus();
   });
 }
-$("openNotices").addEventListener("click", () => showScreen("notices", "noticesTitle"));
-$("backFromNotices").addEventListener("click", () => showScreen("menu", "openNotices"));
+$("openNotices").addEventListener("click", () => {
+  replaceNoticeHash("#updates");
+  showNoticeHistory();
+});
+$("backFromNotices").addEventListener("click", returnFromNotices);
+window.addEventListener("hashchange", () => {
+  if (window.location.hash === "#updates" && ["splash", "menu"].includes(screen)) showNoticeHistory();
+  else if (screen === "notices" && window.location.hash !== "#updates") showScreen("menu", "openNotices");
+});
 $("returnToMenu").addEventListener("click", () => {
   if (screen !== "game" || !phoneDialog.open) return;
   phoneDialog.close();
@@ -3978,7 +4041,7 @@ $("clear").addEventListener("click", () => {
 for (const button of ingredientButtons) button.addEventListener("click", () => pack(button.dataset.food));
 document.addEventListener("keydown", event => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || phoneDialog.open || storyDialog.open) return;
-  if (screen === "notices" && event.key === "Escape") showScreen("menu", "openNotices");
+  if (screen === "notices" && event.key === "Escape") returnFromNotices();
   if (screen !== "game" || inKitchen()) return;
   const number = Number(event.key);
   if (number >= 1 && number <= 4) {
@@ -4054,7 +4117,8 @@ if (typeof ResizeObserver !== "undefined") {
 }
 drawSplashEmblem();
 drawSplashTitle();
-setTimeout(finishSplash, motionLimited() ? 1300 : 2250);
+if (window.location.hash === "#updates") showNoticeHistory();
+else setTimeout(finishSplash, motionLimited() ? 1300 : 2250);
 requestAnimationFrame(tick);
 </script>
 </body>
